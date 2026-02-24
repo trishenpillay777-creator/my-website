@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CORN. REVOLUTIONIZED.</title>
+  <meta name="description" content="A bold, minimal, animated landing page." />
+  <style>
+    :root{
+      --bg0:#07160f;
+      --bg1:#062a1a;
+      --bg2:#0b3b25;
+      --txt:#eaf7f0;
+      --muted: rgba(234,247,240,.72);
+      --glass: rgba(255,255,255,.06);
+      --stroke: rgba(255,255,255,.12);
+      --accent: #55ffb0;
+      --accent2:#9cff5a;
+      --shadow: 0 24px 80px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--txt);
+      background: radial-gradient(1200px 900px at 70% 30%, rgba(85,255,176,.20), transparent 55%),
+                  radial-gradient(900px 600px at 30% 80%, rgba(156,255,90,.12), transparent 60%),
+                  linear-gradient(140deg, var(--bg0), var(--bg1) 50%, var(--bg0));
+      overflow-x:hidden;
+    }
+
+    /* Canvas sits behind everything */
+    #fx{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      z-index:-2;
+      opacity:.95;
+    }
+    /* Soft vignette */
+    .vignette{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:-1;
+      background:
+        radial-gradient(1200px 700px at 60% 40%, transparent 40%, rgba(0,0,0,.55) 78%),
+        radial-gradient(900px 600px at 30% 70%, transparent 45%, rgba(0,0,0,.45) 80%);
+      mix-blend-mode: multiply;
+    }
+
+    /* Header */
+    header{
+      position:fixed; left:0; right:0; top:0;
+      z-index:30;
+      padding:18px 18px 0;
+    }
+    .topbar{
+      max-width:1120px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:12px 14px;
+      border-radius:999px;
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border:1px solid var(--stroke);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:650;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-size:12px;
+      color:rgba(234,247,240,.9);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, #c9ffe4, var(--accent));
+      box-shadow: 0 0 24px rgba(85,255,176,.45);
+    }
+    nav{
+      display:flex; align-items:center; gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    nav a{
+      text-decoration:none;
+      color:var(--muted);
+      font-size:12px;
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid transparent;
+      transition: .18s ease;
+    }
+    nav a:hover{
+      color:var(--txt);
+      border-color:rgba(255,255,255,.16);
+      background: rgba(255,255,255,.05);
+    }
+    nav a.active{
+      color:var(--txt);
+      border-color:rgba(85,255,176,.38);
+      background: linear-gradient(180deg, rgba(85,255,176,.18), rgba(255,255,255,.03));
+    }
+
+    /* Layout */
+    main{
+      scroll-behavior:smooth;
+    }
+    section{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      padding:110px 18px 70px;
+      position:relative;
+    }
+    .wrap{
+      width:100%;
+      max-width:1120px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:28px;
+      align-items:center;
+    }
+
+    /* Hero */
+    .kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color:rgba(234,247,240,.85);
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      width:fit-content;
+    }
+    .kicker span{
+      opacity:.8;
+    }
+    .pulse{
+      width:8px;height:8px;border-radius:999px;
+      background: var(--accent2);
+      box-shadow: 0 0 20px rgba(156,255,90,.55);
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{transform:scale(1); opacity:.7}
+      50%{transform:scale(1.35); opacity:1}
+    }
+
+    h1{
+      margin:16px 0 12px;
+      font-size: clamp(40px, 6vw, 76px);
+      line-height: .95;
+      letter-spacing: -0.03em;
+    }
+    h1 .accent{
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      text-shadow: 0 0 28px rgba(85,255,176,.10);
+    }
+    p.lead{
+      margin:0 0 18px;
+      color:rgba(234,247,240,.74);
+      font-size: clamp(15px, 1.5vw, 18px);
+      line-height:1.55;
+      max-width:56ch;
+    }
+    .ctaRow{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:12px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--txt);
+      text-decoration:none;
+      font-weight:600;
+      font-size:13px;
+      transition:.18s ease;
+      box-shadow: 0 12px 45px rgba(0,0,0,.25);
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.08)}
+    .btn.primary{
+      border-color: rgba(85,255,176,.42);
+      background: linear-gradient(180deg, rgba(85,255,176,.25), rgba(255,255,255,.05));
+    }
+    .btn small{opacity:.75; font-weight:650}
+
+    .specs{
+      margin-top:18px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      font-size:12px;
+      color:rgba(234,247,240,.78);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      border-radius:999px;
+      padding:8px 10px;
+    }
+
+    /* Right “product” card */
+    .card{
+      position:relative;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      min-height: 420px;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-40%;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(85,255,176,.35), transparent 55%),
+        radial-gradient(circle at 70% 60%, rgba(156,255,90,.22), transparent 60%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.10), transparent 55%);
+      transform: rotate(18deg);
+      filter: blur(2px);
+      opacity:.9;
+    }
+    .cardInner{
+      position:relative;
+      padding:18px;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      gap:12px;
+    }
+    .fakeImage{
+      position:absolute;
+      inset:0;
+      opacity:.35;
+      background:
+        radial-gradient(600px 380px at 60% 45%, rgba(0,0,0,.20), transparent 55%),
+        linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.55)),
+        url("https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=1600&q=70");
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.05);
+      filter: saturate(1.15);
+    }
+    .badge{
+      position:relative;
+      width:fit-content;
+      padding:9px 12px;
+      border-radius:999px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.14);
+      color:rgba(234,247,240,.86);
+      font-size:12px;
+    }
+    .cardTitle{
+      position:relative;
+      margin:0;
+      font-size:18px;
+      letter-spacing:-.01em;
+    }
+    .cardText{
+      position:relative;
+      margin:0;
+      color:rgba(234,247,240,.72);
+      font-size:13px;
+      line-height:1.5;
+      max-width:48ch;
+    }
+
+    /* Sections */
+    .grid2{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+      margin-top:14px;
+    }
+    .mini{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      padding:14px;
+    }
+    .mini h3{
+      margin:0 0 6px;
+      font-size:13px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:rgba(234,247,240,.86);
+    }
+    .mini p{
+      margin:0;
+      color:rgba(234,247,240,.72);
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    /* Scroll indicator (right side) */
+    .rail{
+      position:fixed;
+      right:18px;
+      top:50%;
+      transform:translateY(-50%);
+      z-index:25;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:center;
+      padding:10px 10px;
+      border-radius:999px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+    }
+    .rail a{
+      width:10px; height:10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.07);
+      display:block;
+      transition:.18s ease;
+    }
+    .rail a.active{
+      background: radial-gradient(circle at 30% 30%, #eafff4, var(--accent));
+      border-color: rgba(85,255,176,.55);
+      box-shadow: 0 0 18px rgba(85,255,176,.35);
+      transform: scale(1.15);
+    }
+    .progress{
+      width:2px;
+      height:90px;
+      border-radius:999px;
+      background: rgba(255,255,255,.12);
+      overflow:hidden;
+      position:relative;
+      margin:6px 0;
+    }
+    .progress > i{
+      display:block;
+      width:100%;
+      height:30%;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      transform-origin: top;
+      transform: scaleY(.2);
+    }
+
+    /* Footer */
+    footer{
+      padding:50px 18px 70px;
+      color:rgba(234,247,240,.62);
+      text-align:center;
+      font-size:12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 920px){
+      .wrap{grid-template-columns: 1fr; gap:18px}
+      .card{min-height: 360px}
+      .rail{right:10px}
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header>
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> WEAREBRAND.IO</div>
+      <nav>
+        <a href="#home" class="navLink active">Home</a>
+        <a href="#field" class="navLink">In the Field</a>
+        <a href="#breeding" class="navLink">Breeding</a>
+        <a href="#contact" class="navLink">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="rail" aria-label="Section navigation">
+    <a href="#home" class="railLink active" title="Home"></a>
+    <a href="#field" class="railLink" title="Field"></a>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <a href="#breeding" class="railLink" title="Breeding"></a>
+    <a href="#contact" class="railLink" title="Contact"></a>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" data-section>
+      <div class="wrap">
+        <div>
+          <div class="kicker"><span class="pulse"></span> Minimal. Loud. Clean.</div>
+          <h1>
+            <span class="accent">CORN.</span><br/>
+            REVOLUTIONIZED.
+          </h1>
+          <p class="lead">
+            A single-page landing layout with a calm brand vibe and a living background.
+            Built to look “over-the-top” without being heavy or freezing your phone.
+          </p>
+          <div class="ctaRow">
+            <a class="btn primary" href="#field">Explore <small>→</small></a>
+            <a class="btn" href="#contact">Get in touch</a>
+          </div>
+          <div class="specs">
+            <span class="chip">Canvas particles (light)</span>
+            <span class="chip">Smooth scroll</span>
+            <span class="chip">Section dots + progress</span>
+          </div>
+        </div>
+
+        <div class="card" role="img" aria-label="Brand visual card">
+          <div class="fakeImage" aria-hidden="true"></div>
+          <div class="cardInner">
+            <div class="badge">Next-gen yield intelligence</div>
+            <h2 class="cardTitle">Built for clarity at speed.</h2>
+            <p class="cardText">
+              Swap the background image, text, and colors to match your brand.
+              Everything is in one file.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIELD -->
+    <section id="field" data-section>
+      <div class="wrap">
+        <div>
+          <div class="kicker"><span class="pulse"></span> We take it to the field</div>
+          <h1>We take it to<br/><span class="accent">the field.</span></h1>
+          <p class="lead">
+            Add your real content here: product story, benefits, visuals. This section layout is kept clean
+            so the background animation remains the star.
+          </p>
+          <div class="grid2">
+            <div class="mini">
+              <h3>Signal</h3>
+              <p>Subtle glow + particles that feel premium, not noisy.</p>
+            </div>
+            <div class="mini">
+              <h3>Focus</h3>
+              <p>Big typography, minimal UI, easy reading.</p>
+            </div>
+            <div class="mini">
+              <h3>Speed</h3>
+              <p>Caps particle count on mobile to avoid freezing.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fakeImage" style="background-image:
+            radial-gradient(600px 380px at 60% 45%, rgba(0,0,0,.20), transparent 55%),
+            linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.60)),
+            url('https://images.unsplash.com/photo-1461354464878-ad92f492a5a0?auto=format&fit=crop&w=1600&q=70');"></div>
+          <div class="cardInner">
+            <div class="badge">Field-ready design</div>
+            <h2 class="cardTitle">Scroll feels like a demo.</h2>
+            <p class="cardText">Use the right-side dots or the header nav to jump between sections.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BREEDING -->
+    <section id="breeding" data-section>
+      <div class="wrap">
+        <div>
+          <div class="kicker"><span class="pulse"></span> Our breeders dial it in</div>
+          <h1>Our breeders<br/><span class="accent">dial it in</span> further.</h1>
+          <p class="lead">
+            This is a simple “features” section. Replace these with whatever your site needs:
+            stats, testimonials, services, pricing.
+          </p>
+          <div class="grid2">
+            <div class="mini">
+              <h3>Genetics</h3>
+              <p>High-impact visuals without heavy libraries.</p>
+            </div>
+            <div class="mini">
+              <h3>Insights</h3>
+              <p>Drop in charts later (SVG) if you want.</p>
+            </div>
+            <div class="mini">
+              <h3>Consistency</h3>
+              <p>Same spacing + style across the page.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fakeImage" style="background-image:
+            radial-gradient(600px 380px at 60% 45%, rgba(0,0,0,.20), transparent 55%),
+            linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.62)),
+            url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1600&q=70');"></div>
+          <div class="cardInner">
+            <div class="badge">Modular sections</div>
+            <h2 class="cardTitle">Easy to extend.</h2>
+            <p class="cardText">Duplicate a section, change the id, and your nav auto-updates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" data-section>
+      <div class="wrap">
+        <div>
+          <div class="kicker"><span class="pulse"></span> Contact</div>
+          <h1>Let’s build<br/><span class="accent">your version.</span></h1>
+          <p class="lead">
+            Replace this with a real form endpoint (or just a mailto). For now, it’s a clean placeholder.
+          </p>
+          <div class="ctaRow">
+            <a class="btn primary" href="mailto:hello@example.com">Email us <small>↗</small></a>
+            <a class="btn" href="#home">Back to top</a>
+          </div>
+          <div class="specs">
+            <span class="chip">Single file</span>
+            <span class="chip">No frameworks</span>
+            <span class="chip">Mobile-safe animation</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fakeImage" style="background-image:
+            radial-gradient(600px 380px at 60% 45%, rgba(0,0,0,.20), transparent 55%),
+            linear-gradient(180deg, rgba(0,0,0,.14), rgba(0,0,0,.65)),
+            url('https://images.unsplash.com/photo-1524593119773-7ee3f8333ad6?auto=format&fit=crop&w=1600&q=70');"></div>
+          <div class="cardInner">
+            <div class="badge">Ready when you are</div>
+            <h2 class="cardTitle">Clean, bold, simple.</h2>
+            <p class="cardText">If you send the exact site you want copied, I can match it closer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> WEAREBRAND.IO • Demo landing layout
+    </footer>
+  </main>
+
+  <script>
+    // -----------------------------
+    // Lightweight particle background (canvas)
+    // -----------------------------
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d', { alpha: true });
+
+    const DPR = Math.min(2, window.devicePixelRatio || 1); // cap DPR to prevent lag
+    let W = 0, H = 0;
+
+    function resize(){
+      W = Math.floor(window.innerWidth);
+      H = Math.floor(window.innerHeight);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    window.addEventListener('resize', resize, { passive:true });
+    resize();
+
+    // Reduce particles on small screens
+    const isSmall = () => window.matchMedia('(max-width: 920px)').matches;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let particles = [];
+    function seed(){
+      const base = isSmall() ? 45 : 85;
+      const count = prefersReduced ? 0 : base;
+      particles = Array.from({length: count}, () => ({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: 1 + Math.random()*2.2,
+        vx: (Math.random()-.5) * 0.28,
+        vy: (Math.random()-.5) * 0.28,
+        a: 0.18 + Math.random()*0.55
+      }));
+    }
+    seed();
+    window.addEventListener('resize', seed, { passive:true });
+
+    let t = 0;
+    function draw(){
+      if (prefersReduced) return;
+
+      t += 0.005;
+
+      // Clear with slight trail for smoothness
+      ctx.clearRect(0,0,W,H);
+
+      // Soft gradient wash
+      const g = ctx.createRadialGradient(W*0.65, H*0.35, 20, W*0.55, H*0.45, Math.max(W,H));
+      g.addColorStop(0, 'rgba(85,255,176,0.10)');
+      g.addColorStop(0.5, 'rgba(156,255,90,0.05)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,W,H);
+
+      // Update + draw points
+      for (const p of particles){
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // gentle drift
+        p.x += Math.cos(t + p.y*0.002) * 0.06;
+        p.y += Math.sin(t + p.x*0.002) * 0.06;
+
+        // wrap
+        if (p.x < -20) p.x = W + 20;
+        if (p.x > W + 20) p.x = -20;
+        if (p.y < -20) p.y = H + 20;
+        if (p.y > H + 20) p.y = -20;
+
+        // point
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(230,255,245,${p.a})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // Connect nearby points (
